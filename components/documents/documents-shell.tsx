@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { CreateDocumentButton } from "@/components/documents/create-document-button";
+import { ImportDocumentButton } from "@/components/documents/import-document-button";
 import { UserMenu } from "@/components/documents/user-menu";
 import type { DemoUser } from "@/lib/auth/types";
 
@@ -79,15 +80,9 @@ export function DocumentsShell({
             <CreateDocumentButton variant="sidebar" />
           </div>
 
-          <button
-            type="button"
-            disabled
-            title="File import will be available in a later phase"
-            className="mb-6 flex h-10 w-full cursor-not-allowed items-center rounded-lg border border-dashed border-zinc-300 px-3 text-left text-sm text-zinc-400"
-          >
-            Import File
-            <span className="ml-auto text-xs">Soon</span>
-          </button>
+          <div className="mb-6 px-1">
+            <ImportDocumentButton variant="sidebar" />
+          </div>
 
           <nav className="flex flex-col gap-1" aria-label="Documents">
             <Link

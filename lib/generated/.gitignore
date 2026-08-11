@@ -1,2 +1,2 @@
-# Generated Prisma Client (committed is optional; prefer generate in CI/postinstall)
-lib/generated/prisma
+# This directory holds generated code and gitignore rules only.
+# Prisma Client is written to ./prisma by `prisma generate`.

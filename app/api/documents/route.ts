@@ -32,6 +32,15 @@ export async function POST(request: Request) {
         if (error instanceof AppError) throw error;
         throw new AppError("VALIDATION", "Request body must be valid JSON");
       }
+
+      for (const key of Object.keys(body as Record<string, unknown>)) {
+        if (key !== "title") {
+          throw new AppError(
+            "VALIDATION",
+            "Unexpected field. Only title is allowed (owner is set from session).",
+          );
+        }
+      }
     }
 
     // ownerId is always taken from the session — never from the request body.
