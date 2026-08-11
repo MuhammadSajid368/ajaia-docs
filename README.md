@@ -84,7 +84,17 @@ SESSION_COOKIE_NAME="demo_user_id"
 
 ### SQLite deployment note
 
-SQLite is intentional for this assessment. **better-sqlite3** is a native Node dependency (build toolchain required on the host). The database file must live on **persistent** storage — ephemeral filesystems will lose documents on restart.
+SQLite is intentional for this assessment. **better-sqlite3** is a native Node dependency (build toolchain required on the host). The database file must live on **persistent** storage for durable production data — ephemeral filesystems lose documents on restart.
+
+**Vercel caveat:** Vercel’s serverless filesystem is read-only except `/tmp`. This app automatically uses `file:/tmp/ajaia-docs.db` when `VERCEL=1`, creates the file, applies schema, and seeds Alice/Bob/Sarah on cold start. That unblocks demos, but **data is not durable** across isolates/redeploys (expected for SQLite on serverless). Prefer a long-running Node host with a volume (Railway, Render, Fly) for a stable submitted deployment.
+
+For Vercel project env vars, still set:
+
+```env
+DATABASE_URL="file:./prisma/dev.db"
+```
+
+(The runtime overrides the path to `/tmp` on Vercel; the var remains required for local config parity.)
 
 ## Scripts
 

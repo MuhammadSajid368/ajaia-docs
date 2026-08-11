@@ -117,6 +117,8 @@ Requirements for a durable demo deploy:
 3. `prisma migrate deploy` (or equivalent) + seed + `npm run build` + `npm start`.  
 4. `NODE_ENV=production` so the session cookie is **Secure**.
 
+**Vercel:** serverless FS is not persistent. On Vercel the client resolves to `file:/tmp/ajaia-docs.db`, ensures the directory, applies schema, and seeds demo users so `/login` can load. Document data may not survive across cold starts or multiple instances. Prefer a VM/container host with a volume for the assessment live URL if reviewers must keep documents across days.
+
 No PostgreSQL migration for this submission — schema remains intentionally simple.
 
 ## Tradeoffs
