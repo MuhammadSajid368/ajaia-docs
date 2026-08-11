@@ -17,7 +17,9 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@libsql/client": "^0.17.4",
     "@prisma/adapter-better-sqlite3": "^7.9.1",
+    "@prisma/adapter-libsql": "^7.9.1",
     "@prisma/client": "^7.9.1",
     "@tiptap/extension-placeholder": "^3.29.2",
     "@tiptap/extension-underline": "^3.29.2",

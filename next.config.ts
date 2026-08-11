@@ -1,8 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Native SQLite driver must not be bundled into the Edge/webpack graph.
-  serverExternalPackages: ["better-sqlite3", "@prisma/adapter-better-sqlite3"],
+  // Native / driver packages should not be bundled into the Edge graph.
+  serverExternalPackages: [
+    "better-sqlite3",
+    "@prisma/adapter-better-sqlite3",
+    "@prisma/adapter-libsql",
+    "@libsql/client",
+  ],
 };
 
 export default nextConfig;

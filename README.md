@@ -72,10 +72,12 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `DATABASE_URL` | Yes | SQLite connection URL, e.g. `file:./prisma/dev.db` |
+| `DATABASE_URL` | Yes (local) | SQLite file URL, e.g. `file:./prisma/dev.db` |
 | `SESSION_COOKIE_NAME` | No | Demo session cookie name (default `demo_user_id`) |
+| `TURSO_DATABASE_URL` | **Yes on Vercel** | Shared libSQL/Turso URL (e.g. `libsql://…turso.io`) |
+| `TURSO_AUTH_TOKEN` | **Yes on Vercel** | Turso auth token |
 
-Example (safe placeholders — same as `.env.example`):
+Example local (safe placeholders — same as `.env.example`):
 
 ```env
 DATABASE_URL="file:./prisma/dev.db"
@@ -84,17 +86,26 @@ SESSION_COOKIE_NAME="demo_user_id"
 
 ### SQLite deployment note
 
-SQLite is intentional for this assessment. **better-sqlite3** is a native Node dependency (build toolchain required on the host). The database file must live on **persistent** storage for durable production data — ephemeral filesystems lose documents on restart.
+SQLite is intentional for this assessment. **better-sqlite3** is a native Node dependency for local/file mode.
 
-**Vercel caveat:** Vercel’s serverless filesystem is read-only except `/tmp`. This app automatically uses `file:/tmp/ajaia-docs.db` when `VERCEL=1`, creates the file, applies schema, and seeds Alice/Bob/Sarah on cold start. That unblocks demos, but **data is not durable** across isolates/redeploys (expected for SQLite on serverless). Prefer a long-running Node host with a volume (Railway, Render, Fly) for a stable submitted deployment.
+**Vercel — shared DB required:** Vercel runs many serverless isolates. A file under `/tmp` is **not shared**, so “New document” can create a row on instance A and the editor page on instance B returns **404** (document not found). Fix: use free [Turso](https://turso.tech) (remote SQLite / libSQL):
 
-For Vercel project env vars, still set:
+1. Create a Turso account and database.
+2. Copy the database URL and create a token:
+   ```bash
+   turso db create ajaia-docs
+   turso db show ajaia-docs --url
+   turso db tokens create ajaia-docs
+   ```
+3. In Vercel → Project → Settings → Environment Variables (Production):
+   ```env
+   DATABASE_URL="file:./prisma/dev.db"
+   TURSO_DATABASE_URL="libsql://…"
+   TURSO_AUTH_TOKEN="…"
+   ```
+4. Redeploy. The app applies schema and seeds Alice/Bob/Sarah against Turso on cold start.
 
-```env
-DATABASE_URL="file:./prisma/dev.db"
-```
-
-(The runtime overrides the path to `/tmp` on Vercel; the var remains required for local config parity.)
+Local `npm run dev` keeps using `DATABASE_URL` file SQLite when Turso vars are unset.
 
 ## Scripts
 

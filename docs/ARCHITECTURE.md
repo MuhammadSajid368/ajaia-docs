@@ -108,18 +108,18 @@ Supported: `.txt`, `.md`, `.markdown`. Not supported: DOCX, PDF.
 
 ## Deployment Decision
 
-**SQLite + better-sqlite3** fits the assessment timebox and demo isolation.
+**SQLite + better-sqlite3** fits the assessment timebox and demo isolation for **local** runs.
 
 Requirements for a durable demo deploy:
 
-1. Node runtime able to load native **better-sqlite3**.  
-2. Writable **persistent** path for the SQLite file (`DATABASE_URL`).  
-3. `prisma migrate deploy` (or equivalent) + seed + `npm run build` + `npm start`.  
+1. Node runtime able to load native **better-sqlite3** (local / VM), **or** Turso libSQL over HTTP on serverless.  
+2. **Shared** database visible to every instance — **not** an ephemeral per-request file.  
+3. Seed demo users + `npm run build` + `npm start` (or Vercel deploy).  
 4. `NODE_ENV=production` so the session cookie is **Secure**.
 
-**Vercel:** serverless FS is not persistent. On Vercel the client resolves to `file:/tmp/ajaia-docs.db`, ensures the directory, applies schema, and seeds demo users so `/login` can load. Document data may not survive across cold starts or multiple instances. Prefer a VM/container host with a volume for the assessment live URL if reviewers must keep documents across days.
+**Vercel:** file SQLite under `/tmp` is isolate-local. Creating a document on one isolate and opening it on another yields a product **404** (authorization `NOT_FOUND`). Production on Vercel must set **`TURSO_DATABASE_URL`** + **`TURSO_AUTH_TOKEN`** so all functions share one libSQL database (schema still SQLite-compatible; no Postgres migration).
 
-No PostgreSQL migration for this submission — schema remains intentionally simple.
+No full PostgreSQL migration for this submission — schema remains SQLite-shaped.
 
 ## Tradeoffs
 
