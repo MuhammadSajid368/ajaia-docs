@@ -1,8 +1,19 @@
 import { AppError } from "@/lib/errors/app-error";
-import { EMPTY_TIPTAP_DOC } from "@/lib/validation/constants";
+import {
+  EMPTY_TIPTAP_DOC,
+  MAX_IMPORT_FILE_BYTES,
+} from "@/lib/validation/constants";
 
-/** Soft limit on serialized TipTap JSON size (~512 KB). */
-export const MAX_DOCUMENT_CONTENT_BYTES = 512_000;
+/**
+ * Soft limit on serialized TipTap JSON size.
+ * Sized above the 1 MB import cap so converted TipTap JSON from large
+ * text imports still fits (JSON wrapper overhead).
+ */
+export const MAX_DOCUMENT_CONTENT_BYTES = Math.max(
+  512_000,
+  MAX_IMPORT_FILE_BYTES * 2,
+);
+
 
 const MAX_NODE_DEPTH = 32;
 const MAX_NODE_COUNT = 8_000;

@@ -20,6 +20,19 @@ export async function POST(request: Request) {
       throw new AppError("VALIDATION", "Request body must be valid JSON");
     }
 
+    if (body === null || typeof body !== "object" || Array.isArray(body)) {
+      throw new AppError("VALIDATION", "Request body must be a JSON object");
+    }
+
+    for (const key of Object.keys(body as Record<string, unknown>)) {
+      if (key !== "userId") {
+        throw new AppError(
+          "VALIDATION",
+          "Unexpected field. Only userId is allowed.",
+        );
+      }
+    }
+
     const { userId } = body;
 
     if (userId === undefined || userId === null || userId === "") {
