@@ -4,12 +4,24 @@ import { PrismaClient } from "../lib/generated/prisma/client";
 
 /**
  * Seeded demo users for session-based assessment auth (no OAuth).
- * Stable emails make it easy to switch users in the upcoming auth layer.
+ * Stable emails + fixed ids keep sessions consistent after re-seed /tmp DBs.
  */
 const DEMO_USERS = [
-  { name: "Alice Johnson", email: "alice@example.com" },
-  { name: "Bob Smith", email: "bob@example.com" },
-  { name: "Sarah Khan", email: "sarah@example.com" },
+  {
+    id: "demo_user_alice",
+    name: "Alice Johnson",
+    email: "alice@example.com",
+  },
+  {
+    id: "demo_user_bob",
+    name: "Bob Smith",
+    email: "bob@example.com",
+  },
+  {
+    id: "demo_user_sarah",
+    name: "Sarah Khan",
+    email: "sarah@example.com",
+  },
 ] as const;
 
 function createPrismaClient() {
@@ -31,6 +43,7 @@ async function main() {
         where: { email: user.email },
         update: { name: user.name },
         create: {
+          id: user.id,
           name: user.name,
           email: user.email,
         },
